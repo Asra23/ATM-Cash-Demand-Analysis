@@ -1,0 +1,755 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>ATM Data Analytics Report</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6;color:#1f2328;background:#f7f8fa}
+.page{max-width:960px;margin:0 auto;padding:24px 20px}
+h1{font-size:22px;font-weight:700;color:#1f2328;margin-bottom:4px}
+h2{font-size:16px;font-weight:700;color:#1f4e79;margin:28px 0 10px;padding:6px 12px;background:#e8f0fe;border-left:4px solid #3b82d4;border-radius:0 4px 4px 0}
+h3{font-size:14px;font-weight:700;color:#3b82d4;margin:16px 0 6px}
+p{margin-bottom:8px;color:#1f2328}
+.subtitle{color:#57606a;font-size:13px;margin-bottom:20px}
+.meta-bar{display:flex;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:12px 16px;margin-bottom:24px;font-size:12px;color:#57606a}
+.meta-bar span strong{color:#1f2328}
+/* KPI Cards */
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0 24px}
+.kpi{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px;text-align:center}
+.kpi .val{font-size:22px;font-weight:800;line-height:1.2}
+.kpi .lbl{font-size:11px;color:#57606a;margin-top:4px}
+.kpi.blue .val{color:#1f4e79}.kpi.green .val{color:#166534}.kpi.red .val{color:#991b1b}
+.kpi.orange .val{color:#92400e}.kpi.purple .val{color:#5b21b6}.kpi.teal .val{color:#0f5a5a}
+/* Section box */
+.section{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:20px;margin-bottom:20px}
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+th{background:#1f4e79;color:#fff;padding:8px 10px;text-align:left;font-weight:600}
+tr:nth-child(even) td{background:#f7f8fa}
+td{padding:7px 10px;border-bottom:1px solid #e5e7eb;vertical-align:top}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+.badge.red{background:#fee2e2;color:#991b1b}
+.badge.green{background:#d1fae5;color:#065f46}
+.badge.orange{background:#fef3c7;color:#92400e}
+/* SQL block */
+.sql-block{background:#1e1e2e;color:#cdd6f4;border-radius:6px;padding:14px 16px;font-family:"Consolas","Courier New",monospace;font-size:12px;line-height:1.6;overflow-x:auto;margin:8px 0}
+.sql-comment{color:#6c7086}.sql-kw{color:#89b4fa}.sql-fn{color:#a6e3a1}.sql-str{color:#a6e3a1}
+/* Chart wrappers */
+.chart-wrap{margin:16px 0;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px}
+.chart-title{font-size:13px;font-weight:700;color:#1f2328;margin-bottom:12px;text-align:center}
+/* Bar chart SVG helpers */
+svg text{font-family:-apple-system,"Segoe UI",sans-serif}
+/* Insight box */
+.insight{background:#eff6ff;border-left:4px solid #3b82d4;border-radius:0 6px 6px 0;padding:10px 14px;margin:8px 0;font-size:13px}
+.insight strong{color:#1f4e79}
+.warn{background:#fff7ed;border-left:4px solid #f97316}.warn strong{color:#c2410c}
+.success{background:#f0fdf4;border-left:4px solid #22c55e}.success strong{color:#15803d}
+/* Q&A */
+.qa{margin-bottom:16px}
+.qa .q{font-weight:700;color:#1f2328;margin-bottom:4px}
+.qa .output{font-size:12px;background:#f7f8fa;border:1px solid #e5e7eb;border-radius:4px;padding:8px;font-family:"Courier New",monospace;overflow-x:auto}
+/* Two col */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+/* Recommendation items */
+.rec{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #e5e7eb}
+.rec:last-child{border-bottom:none}
+.rec-num{flex:0 0 28px;height:28px;border-radius:50%;background:#1f4e79;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;margin-top:2px}
+.rec-body{flex:1}.rec-body strong{color:#1f4e79}
+/* Prog bar */
+.prog-row{display:flex;align-items:center;gap:10px;margin:5px 0}
+.prog-label{width:160px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog-bar-bg{flex:1;background:#e5e7eb;border-radius:4px;height:16px}
+.prog-bar{height:16px;border-radius:4px;display:flex;align-items:center;padding-left:6px;font-size:11px;font-weight:600;color:#fff}
+footer{text-align:center;font-size:11px;color:#57606a;border-top:1px solid #e5e7eb;margin-top:32px;padding-top:12px}
+</style>
+</head>
+<body>
+<div class="page">
+
+
+<div style="border-bottom:2px solid #1f4e79;padding-bottom:14px;margin-bottom:16px">
+  <h1>🏧 ATM Daily Transaction Data Analytics Report</h1>
+  <p class="subtitle">Dataset: <strong>asra.xlsx</strong>  |  Sheets: ATM_Daily_Data (450 rows) + ATM_Summary  |  Analysis: SQL + Python (Pandas, NumPy, Matplotlib, Seaborn)</p>
+</div>
+
+<div class="meta-bar">
+  <span>📅 <strong>Period:</strong> August – October 2026</span>
+  <span>🏧 <strong>ATMs:</strong> 5 (ATM001–ATM005)</span>
+  <span>📍 <strong>Area:</strong> Ibrahimpatnam &amp; Nearby</span>
+  <span>📊 <strong>Total Records:</strong> 450 daily rows</span>
+  <span>🗓️ <strong>Days per ATM:</strong> 90 days each</span>
+</div>
+
+
+
+
+<h2>PART 1 — BUSINESS QUESTIONS &amp; ANSWERS</h2>
+
+
+<div class="kpi-row">
+  <div class="kpi blue"><div class="val">₹7.65 Cr</div><div class="lbl">Total Cash Dispensed</div></div>
+  <div class="kpi green"><div class="val">47,013</div><div class="lbl">Total Transactions</div></div>
+  <div class="kpi red"><div class="val">1,622</div><div class="lbl">Failed Transactions</div></div>
+  <div class="kpi orange"><div class="val">96.55%</div><div class="lbl">Transaction Success Rate</div></div>
+  <div class="kpi purple"><div class="val">₹1.70 L</div><div class="lbl">Avg Daily Withdrawal (per ATM/day)</div></div>
+  <div class="kpi teal"><div class="val">9 Days</div><div class="lbl">Total Low-Cash Days</div></div>
+</div>
+
+
+<div class="section">
+  <h3>🔵 Section A — Overall ATM Performance</h3>
+  <div class="qa"><div class="q">Q1. What is the total cash dispensed across all ATMs?</div>
+  <div class="output">Total Cash Dispensed = ₹76,492,000  (~₹7.65 Crore)</div>
+  <div class="insight"><strong>Insight:</strong> Over ₹7.65 crore was given out to customers across 5 ATMs in just 3 months — an average of ₹2.55 crore per ATM. This is a high-volume deployment.</div></div>
+
+  <div class="qa"><div class="q">Q2. What is the total number of ATM transactions?</div>
+  <div class="output">Total Transactions = 47,013</div>
+  <div class="insight"><strong>Insight:</strong> On average, each ATM processed ~156 transactions per day — a busy deployment serving a high-footfall area.</div></div>
+
+  <div class="qa"><div class="q">Q3. How many successful and failed transactions occurred?</div>
+  <div class="output">Successful = 45,391  |  Failed = 1,622</div>
+  <div class="insight"><strong>Insight:</strong> While the network is mostly reliable, 1,622 failed transactions means 1,622 customers walked away empty-handed. Each failure is a lost service opportunity.</div></div>
+
+  <div class="qa"><div class="q">Q4. What is the overall success rate of transactions?</div>
+  <div class="output">Success Rate = 96.55%  |  Failure Rate = 3.45%</div>
+  <div class="insight"><strong>Insight:</strong> A 96.55% success rate is good but not excellent. Industry benchmarks aim for 99%+. The 3.45% gap suggests network/hardware issues worth investigating.</div></div>
+
+  <div class="qa"><div class="q">Q5. What is the average daily cash withdrawal?</div>
+  <div class="output">Average Daily Cash Withdrawal per ATM-day = ₹1,69,982</div>
+  <div class="insight"><strong>Insight:</strong> Each ATM-day record averages ₹1.70 lakh. This helps in pre-loading ATMs with the right amount of cash to avoid both shortages and excess idle cash.</div></div>
+</div>
+
+
+<div class="section">
+  <h3>📅 Section B — Time-Based Analysis</h3>
+  <div class="qa"><div class="q">Q6. Which month recorded the highest cash withdrawals?</div>
+  <div class="output">August 2026 — ₹2,76,69,000 (~₹2.77 Crore)</div>
+  <div class="insight"><strong>Insight:</strong> August had the highest demand — possibly driven by back-to-school expenses, early-month salary withdrawals, and local festivals. Banks should ensure maximum ATM readiness in August.</div></div>
+
+  <div class="qa"><div class="q">Q7. Which month recorded the lowest cash withdrawals?</div>
+  <div class="output">October 2026 — ₹2,30,51,000 (~₹2.31 Crore)</div>
+  <div class="insight"><strong>Insight:</strong> October saw a 16.6% drop from August. This could signal growing digital payment adoption or seasonal cash-spending patterns.</div></div>
+
+  <div class="qa"><div class="q">Q8. What is the difference between the highest and lowest monthly cash withdrawals?</div>
+  <div class="output">Difference = ₹46,18,000  (~₹46 Lakhs)</div>
+  <div class="insight"><strong>Insight:</strong> A ₹46 lakh monthly swing is significant for cash planning. Banks must maintain flexible replenishment schedules rather than fixed monthly loads.</div></div>
+
+  <div class="qa"><div class="q">Q9. Which day of the week has the highest ATM usage?</div>
+  <div class="output">Saturday — Average 119.7 transactions per ATM per day</div>
+  <div class="insight"><strong>Insight:</strong> Saturdays and Sundays dominate (119.7 and 115.6 avg tx). Weekday traffic is relatively even at 97–100. ATMs must be fully loaded before weekends.</div></div>
+
+  <div class="qa"><div class="q">Q10. How does cash demand change from August to October?</div>
+  <div class="output">Aug: ₹2.77 Cr  →  Sep: ₹2.58 Cr  →  Oct: ₹2.31 Cr  (Declining Trend)</div>
+  <div class="insight"><strong>Insight:</strong> Cash demand is declining ~6–10% each month. This could indicate a shift toward UPI/card payments. Replenishment volumes should be adjusted downward each month.</div></div>
+</div>
+
+
+<div class="section">
+  <h3>📍 Section C — ATM Location Analysis</h3>
+  <table>
+    <thead><tr><th>ATM</th><th>Location</th><th class="num">Total Cash</th><th class="num">Total Tx</th><th class="num">Failed</th><th class="num">Failure %</th></tr></thead>
+    <tbody>
+      <tr><td><strong>ATM001</strong></td><td>Ibrahimpatnam Main Road</td><td class="num">₹1,85,88,500</td><td class="num">11,465</td><td class="num">365</td><td class="num"><span class="badge orange">3.18%</span></td></tr>
+      <tr><td>ATM003</td><td>Market Area</td><td class="num">₹1,70,45,000</td><td class="num">10,665</td><td class="num">354</td><td class="num"><span class="badge orange">3.32%</span></td></tr>
+      <tr><td>ATM002</td><td>Bus Stand</td><td class="num">₹1,52,66,500</td><td class="num">9,440</td><td class="num">353</td><td class="num"><span class="badge red">3.74%</span></td></tr>
+      <tr><td>ATM005</td><td>Residential Colony</td><td class="num">₹1,38,74,000</td><td class="num">8,086</td><td class="num">298</td><td class="num"><span class="badge red">3.68%</span></td></tr>
+      <tr><td>ATM004</td><td>College Road</td><td class="num">₹1,17,18,000</td><td class="num">7,357</td><td class="num">252</td><td class="num"><span class="badge orange">3.42%</span></td></tr>
+    </tbody>
+  </table>
+  <div class="insight"><strong>Q11 — Highest cash ATM:</strong> ATM001 at Ibrahimpatnam Main Road (₹1.86 Cr). Highest foot traffic on the main arterial road drives this.</div>
+  <div class="insight"><strong>Q12 — Lowest cash ATM:</strong> ATM004 at College Road (₹1.17 Cr). Students likely prefer digital payments (UPI), reducing ATM demand.</div>
+  <div class="insight"><strong>Q13 — Highest transactions:</strong> ATM001 with 11,465 transactions — 56% more than ATM004. May need capacity review.</div>
+  <div class="warn"><strong>Q14 — Highest failures:</strong> ATM001 has 365 failures, but ATM002 has the worst failure rate at 3.74%. Prioritise hardware diagnostics at ATM002.</div>
+  <div class="insight"><strong>Q15 — Highest cash demand:</strong> ATM001 averages ₹2,06,539/day — highest in the network. Needs near-daily replenishment.</div>
+</div>
+
+
+<div class="section">
+  <h3>💰 Section D — Cash Management Analysis</h3>
+  <div class="qa"><div class="q">Q16. How much total cash was replenished across all ATMs?</div>
+  <div class="output">Total Cash Replenished = ₹7,43,00,000  (₹7.43 Crore)</div>
+  <div class="insight"><strong>Insight:</strong> ₹7.43 Cr replenished vs ₹7.65 Cr dispensed = 97.1% coverage ratio. Excellent cash management — the network almost perfectly matches supply to demand.</div></div>
+
+  <div class="qa"><div class="q">Q17. Which ATM received the highest cash replenishment?</div>
+  <div class="output">ATM001 — Ibrahimpatnam Main Road  →  ₹1,78,00,000</div>
+  <div class="insight"><strong>Insight:</strong> Replenishment is proportional to demand — ATM001 dispenses the most and gets refilled the most. This is good demand-driven cash management.</div></div>
+
+  <table>
+    <thead><tr><th>ATM</th><th>Location</th><th class="num">Total Replenished</th><th class="num">Avg Closing Balance</th><th class="num">Low-Cash Days</th></tr></thead>
+    <tbody>
+      <tr><td>ATM001</td><td>Ibrahimpatnam Main Road</td><td class="num">₹1,78,00,000</td><td class="num">₹3,13,789</td><td class="num"><span class="badge red">5</span></td></tr>
+      <tr><td>ATM002</td><td>Bus Stand</td><td class="num">₹1,50,00,000</td><td class="num">₹3,14,733</td><td class="num"><span class="badge orange">2</span></td></tr>
+      <tr><td>ATM003</td><td>Market Area</td><td class="num">₹1,67,00,000</td><td class="num">₹3,34,817</td><td class="num"><span class="badge green">0</span></td></tr>
+      <tr><td>ATM004</td><td>College Road</td><td class="num">₹1,13,00,000</td><td class="num">₹3,31,733</td><td class="num"><span class="badge green">0</span></td></tr>
+      <tr><td>ATM005</td><td>Residential Colony</td><td class="num">₹1,35,00,000</td><td class="num">₹3,23,322</td><td class="num"><span class="badge orange">2</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn"><strong>Q18 — Lowest avg closing balance:</strong> ATM001 (₹3,13,789) — this ATM runs the tightest balance, confirming it's perpetually near-empty and needs proactive refill planning.</div>
+  <div class="insight"><strong>Q19 — Total low-cash days:</strong> 9 days across all ATMs — 2% of all ATM-days experienced low-cash alerts. Not alarming, but preventable.</div>
+  <div class="warn"><strong>Q20 — Most low-cash days:</strong> ATM001 with 5 low-cash days (5.6% of its days). This ATM alone accounts for 56% of all network low-cash events.</div>
+</div>
+
+
+<div class="section">
+  <h3>🧠 Section E — Advanced Business Insights</h3>
+  <div class="qa"><div class="q">Q21. Is there any relationship between cash replenishment and cash withdrawals?</div>
+  <div class="output">Replenishment vs Dispensed: ATM001=95.8% | ATM002=98.3% | ATM003=97.9% | ATM004=96.4% | ATM005=97.3%</div>
+  <div class="insight"><strong>Insight:</strong> Strong positive relationship — replenishment closely follows dispensing patterns. The bank uses a demand-responsive replenishment model, which is efficient. ATM001 has the lowest coverage (95.8%) explaining its low-cash days.</div></div>
+
+  <div class="qa"><div class="q">Q22. Which ATMs require more frequent cash replenishment?</div>
+  <div class="output">ATM001: ~61 refill events in 90 days (~every 1.5 days)
+ATM003: ~59 refill events | ATM002: ~57 events | ATM005: ~54 events | ATM004: ~50 events</div>
+  <div class="insight"><strong>Insight:</strong> ATM001 needs cash loaded every 1.5 days on average. If weekends are skipped, it will almost certainly trigger a low-cash alert. Weekend-before pre-loading is critical.</div></div>
+
+  <div class="qa"><div class="q">Q23. On which dates was cash demand unusually high?</div>
+  <table style="font-size:12px">
+    <thead><tr><th>Date</th><th>ATM</th><th>Location</th><th>Day</th><th class="num">Cash Dispensed</th></tr></thead>
+    <tbody>
+      <tr><td>2026-08-02</td><td>ATM001</td><td>Ibrahimpatnam Main Road</td><td>Sunday</td><td class="num"><strong>₹5,43,000</strong></td></tr>
+      <tr><td>2026-09-06</td><td>ATM003</td><td>Market Area</td><td>Sunday</td><td class="num"><strong>₹5,07,000</strong></td></tr>
+      <tr><td>2026-10-07</td><td>ATM001</td><td>Ibrahimpatnam Main Road</td><td>Wednesday</td><td class="num">₹4,77,000</td></tr>
+      <tr><td>2026-09-12</td><td>ATM001</td><td>Ibrahimpatnam Main Road</td><td>Saturday</td><td class="num">₹4,62,000</td></tr>
+      <tr><td>2026-10-05</td><td>ATM001</td><td>Ibrahimpatnam Main Road</td><td>Monday</td><td class="num">₹4,32,000</td></tr>
+      <tr><td>2026-08-01</td><td>ATM001</td><td>Ibrahimpatnam Main Road</td><td>Saturday</td><td class="num">₹4,27,500</td></tr>
+      <tr><td>2026-09-20</td><td>ATM001</td><td>Ibrahimpatnam Main Road</td><td>Sunday</td><td class="num">₹4,23,000</td></tr>
+      <tr><td>2026-08-07</td><td>ATM001</td><td>Ibrahimpatnam Main Road</td><td>Friday</td><td class="num">₹4,20,000</td></tr>
+    </tbody>
+  </table>
+  <div class="insight"><strong>Insight:</strong> 6 of 8 high-demand days occur on weekends (Sat/Sun/Fri). ATM001 accounts for 7 of 8 spikes. The first weekend of each month is especially heavy.</div></div>
+
+  <div class="qa"><div class="q">Q24. Which ATM locations need better cash management?</div>
+  <div class="insight"><strong>ATM001</strong> — 5 low-cash days + lowest avg closing balance + highest absolute failures → <span class="badge red">Priority 1</span></div>
+  <div class="insight"><strong>ATM002</strong> — Highest failure rate (3.74%) + 2 low-cash days → <span class="badge orange">Priority 2</span></div>
+  <div class="insight"><strong>ATM005</strong> — Failure rate 3.68% + 2 low-cash days → <span class="badge orange">Priority 2</span></div>
+  <div class="success"><strong>ATM003 &amp; ATM004</strong> — 0 low-cash days, failure rates manageable → <span class="badge green">Performing Well</span></div></div>
+
+  <div class="qa"><div class="q">Q25. What recommendations can be made to reduce failed transactions and cash shortages?</div>
+  <p>See <strong>Part 5 — Recommendations</strong> section below ↓</p></div>
+</div>
+
+
+
+
+
+<h2>PART 2 — SQL ANALYSIS (Key Queries)</h2>
+
+<div class="section">
+  <h3>Table Structure</h3>
+  <div class="sql-block"><span class="sql-kw">CREATE TABLE</span> atm_daily_data (
+  Date                   DATE,
+  ATM_ID                 VARCHAR(10),
+  Location               VARCHAR(100),
+  Day                    VARCHAR(10),
+  Total_Transactions     INT,
+  Successful_Withdrawals INT,
+  Failed_Transactions    INT,
+  Cash_Dispensed_INR     DECIMAL(15,2),
+  Opening_Balance_INR    DECIMAL(15,2),
+  Cash_Replenished_INR   DECIMAL(15,2),
+  Closing_Balance_INR    DECIMAL(15,2),
+  Average_Withdrawal_INR DECIMAL(10,2),
+  Low_Cash_Flag          VARCHAR(3)   <span class="sql-comment">-- 'Yes' or 'No'</span>
+);</div>
+
+  <h3>Q1 &amp; Q2 — Total Cash &amp; Transactions</h3>
+  <div class="sql-block"><span class="sql-kw">SELECT</span>
+    <span class="sql-fn">SUM</span>(Cash_Dispensed_INR)   <span class="sql-kw">AS</span> Total_Cash_Dispensed,
+    <span class="sql-fn">SUM</span>(Total_Transactions)   <span class="sql-kw">AS</span> Total_Transactions,
+    <span class="sql-fn">SUM</span>(Successful_Withdrawals) <span class="sql-kw">AS</span> Successful,
+    <span class="sql-fn">SUM</span>(Failed_Transactions)   <span class="sql-kw">AS</span> Failed,
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">SUM</span>(Successful_Withdrawals)*100.0/<span class="sql-fn">SUM</span>(Total_Transactions),2) <span class="sql-kw">AS</span> Success_Rate_Pct
+<span class="sql-kw">FROM</span> atm_daily_data;</div>
+  <div class="qa"><div class="output">Total_Cash_Dispensed = 76,492,000 | Total_Transactions = 47,013 | Successful = 45,391 | Failed = 1,622 | Success_Rate_Pct = 96.55</div></div>
+
+  <h3>Q6–Q10 — Monthly &amp; Day-of-Week Analysis</h3>
+  <div class="sql-block"><span class="sql-comment">-- Monthly Summary</span>
+<span class="sql-kw">SELECT</span> <span class="sql-fn">SUBSTR</span>(Date,1,7) <span class="sql-kw">AS</span> Month,
+       <span class="sql-fn">SUM</span>(Cash_Dispensed_INR) <span class="sql-kw">AS</span> Total_Cash,
+       <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Cash_Dispensed_INR),0) <span class="sql-kw">AS</span> Avg_Daily
+<span class="sql-kw">FROM</span> atm_daily_data
+<span class="sql-kw">GROUP BY</span> <span class="sql-fn">SUBSTR</span>(Date,1,7)
+<span class="sql-kw">ORDER BY</span> Month;</div>
+  <div class="qa"><div class="output">2026-08 | 27,669,000 | 178,510
+2026-09 | 25,772,000 | 171,813
+2026-10 | 23,051,000 | 148,716</div></div>
+
+  <div class="sql-block"><span class="sql-comment">-- Day of Week Analysis</span>
+<span class="sql-kw">SELECT</span> Day,
+       <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Total_Transactions),1) <span class="sql-kw">AS</span> Avg_Transactions,
+       <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(Cash_Dispensed_INR),0) <span class="sql-kw">AS</span> Avg_Cash_Dispensed
+<span class="sql-kw">FROM</span> atm_daily_data
+<span class="sql-kw">GROUP BY</span> Day
+<span class="sql-kw">ORDER BY</span> Avg_Transactions <span class="sql-kw">DESC</span>;</div>
+  <div class="qa"><div class="output">Saturday  | 119.7 | 182,277  ← PEAK
+Sunday    | 115.6 | 192,523
+Thursday  | 100.3 | 157,346
+Friday    | 100.2 | 175,392
+Wednesday |  99.0 | 183,600
+Monday    |  98.6 | 153,138
+Tuesday   |  97.5 | 146,015</div></div>
+
+  <h3>Q14 — ATM Failure Rate</h3>
+  <div class="sql-block"><span class="sql-kw">SELECT</span> ATM_ID, Location,
+       <span class="sql-fn">SUM</span>(Failed_Transactions) <span class="sql-kw">AS</span> Total_Failed,
+       <span class="sql-fn">ROUND</span>(<span class="sql-fn">SUM</span>(Failed_Transactions)*100.0/<span class="sql-fn">SUM</span>(Total_Transactions),2) <span class="sql-kw">AS</span> Failure_Rate_Pct
+<span class="sql-kw">FROM</span> atm_daily_data
+<span class="sql-kw">GROUP BY</span> ATM_ID, Location
+<span class="sql-kw">ORDER BY</span> Failure_Rate_Pct <span class="sql-kw">DESC</span>;</div>
+  <div class="qa"><div class="output">ATM002 | Bus Stand              | 353 | 3.74%  ← HIGHEST FAILURE RATE
+ATM005 | Residential Colony     | 298 | 3.68%
+ATM004 | College Road           | 252 | 3.42%
+ATM003 | Market Area            | 354 | 3.32%
+ATM001 | Ibrahimpatnam Main Road| 365 | 3.18%</div></div>
+
+  <h3>Q23 — High Demand Days</h3>
+  <div class="sql-block"><span class="sql-kw">SELECT</span> Date, ATM_ID, Location, Day, Cash_Dispensed_INR
+<span class="sql-kw">FROM</span> atm_daily_data
+<span class="sql-kw">WHERE</span> Cash_Dispensed_INR &gt; 400000
+<span class="sql-kw">ORDER BY</span> Cash_Dispensed_INR <span class="sql-kw">DESC</span>;</div>
+  <div class="qa"><div class="output">2026-08-02 | ATM001 | Ibrahimpatnam Main Road | Sunday    | 543,000  ← MAX
+2026-09-06 | ATM003 | Market Area             | Sunday    | 507,000
+2026-10-07 | ATM001 | Ibrahimpatnam Main Road | Wednesday | 477,000
+2026-09-12 | ATM001 | Ibrahimpatnam Main Road | Saturday  | 462,000
+... (8 total high-demand days)</div></div>
+
+  <h3>Q25 — Action Required Dashboard</h3>
+  <div class="sql-block"><span class="sql-kw">SELECT</span> ATM_ID, Location,
+       <span class="sql-fn">ROUND</span>(<span class="sql-fn">SUM</span>(Failed_Transactions)*100.0/<span class="sql-fn">SUM</span>(Total_Transactions),2) <span class="sql-kw">AS</span> Failure_Rate_Pct,
+       <span class="sql-fn">SUM</span>(<span class="sql-kw">CASE WHEN</span> Low_Cash_Flag=<span class="sql-str">'Yes'</span> <span class="sql-kw">THEN</span> 1 <span class="sql-kw">ELSE</span> 0 <span class="sql-kw">END</span>) <span class="sql-kw">AS</span> Low_Cash_Days,
+       <span class="sql-kw">CASE</span>
+         <span class="sql-kw">WHEN</span> <span class="sql-fn">SUM</span>(Failed_Transactions)*100.0/<span class="sql-fn">SUM</span>(Total_Transactions) &gt; 3.5
+              <span class="sql-kw">OR</span>  <span class="sql-fn">SUM</span>(<span class="sql-kw">CASE WHEN</span> Low_Cash_Flag=<span class="sql-str">'Yes'</span> <span class="sql-kw">THEN</span> 1 <span class="sql-kw">ELSE</span> 0 <span class="sql-kw">END</span>) &gt;= 2
+         <span class="sql-kw">THEN</span> <span class="sql-str">'NEEDS IMMEDIATE ATTENTION'</span>
+         <span class="sql-kw">ELSE</span> <span class="sql-str">'PERFORMING WELL'</span>
+       <span class="sql-kw">END AS</span> Action_Required
+<span class="sql-kw">FROM</span> atm_daily_data
+<span class="sql-kw">GROUP BY</span> ATM_ID, Location
+<span class="sql-kw">ORDER BY</span> Failure_Rate_Pct <span class="sql-kw">DESC</span>;</div>
+  <div class="qa"><div class="output">ATM002 | Bus Stand              | 3.74 | 2 | NEEDS IMMEDIATE ATTENTION
+ATM005 | Residential Colony     | 3.68 | 2 | NEEDS IMMEDIATE ATTENTION
+ATM004 | College Road           | 3.42 | 0 | PERFORMING WELL
+ATM003 | Market Area            | 3.32 | 0 | PERFORMING WELL
+ATM001 | Ibrahimpatnam Main Road| 3.18 | 5 | NEEDS IMMEDIATE ATTENTION</div></div>
+</div>
+
+
+
+
+
+<h2>PART 3 — PYTHON ANALYSIS (Pandas + NumPy)</h2>
+<div class="section">
+<h3>Step-by-Step Python Workflow</h3>
+<div class="sql-block"><span class="sql-comment"># STEP 1: Import Libraries</span>
+<span class="sql-kw">import</span> pandas <span class="sql-kw">as</span> pd, numpy <span class="sql-kw">as</span> np
+<span class="sql-kw">import</span> matplotlib.pyplot <span class="sql-kw">as</span> plt, seaborn <span class="sql-kw">as</span> sns
+
+<span class="sql-comment"># STEP 2: Load Data</span>
+df = pd.read_excel(<span class="sql-str">"asra.xlsx"</span>, sheet_name=<span class="sql-str">"ATM_Daily_Data"</span>)
+<span class="sql-comment"># Shape: (450, 13) — 450 rows, 13 columns</span>
+
+<span class="sql-comment"># STEP 3: Data Inspection</span>
+df.head()  <span class="sql-comment"># First 5 rows</span>
+df.dtypes  <span class="sql-comment"># Column types</span>
+df.describe()  <span class="sql-comment"># Statistical summary</span>
+
+<span class="sql-comment"># STEP 4: Missing Value Check</span>
+df.isnull().sum()  <span class="sql-comment"># ✅ Result: 0 missing values in all 13 columns</span>
+
+<span class="sql-comment"># STEP 5: Duplicate Check</span>
+df.duplicated().sum()  <span class="sql-comment"># ✅ Result: 0 duplicate rows</span>
+
+<span class="sql-comment"># STEP 6: Data Cleaning</span>
+df[<span class="sql-str">"Date"</span>] = pd.to_datetime(df[<span class="sql-str">"Date"</span>])  <span class="sql-comment"># Convert to datetime</span>
+df[<span class="sql-str">"Month"</span>] = df[<span class="sql-str">"Date"</span>].dt.to_period(<span class="sql-str">"M"</span>).astype(str)  <span class="sql-comment"># Extract month</span>
+
+<span class="sql-comment"># STEP 7: KPI Calculation</span>
+total_cash     = df[<span class="sql-str">"Cash_Dispensed_INR"</span>].<span class="sql-fn">sum</span>()   <span class="sql-comment"># 76,492,000</span>
+total_tx       = df[<span class="sql-str">"Total_Transactions"</span>].<span class="sql-fn">sum</span>()    <span class="sql-comment"># 47,013</span>
+success_rate   = df[<span class="sql-str">"Successful_Withdrawals"</span>].<span class="sql-fn">sum</span>() / total_tx * 100  <span class="sql-comment"># 96.55%</span>
+
+<span class="sql-comment"># STEP 8: Groupby — Monthly Analysis</span>
+monthly = df.groupby(<span class="sql-str">"Month"</span>)[<span class="sql-str">"Cash_Dispensed_INR"</span>].<span class="sql-fn">sum</span>()
+
+<span class="sql-comment"># STEP 9: Groupby — ATM Performance</span>
+atm_perf = df.groupby([<span class="sql-str">"ATM_ID"</span>, <span class="sql-str">"Location"</span>]).agg(
+    Total_Cash=(<span class="sql-str">"Cash_Dispensed_INR"</span>, <span class="sql-str">"sum"</span>),
+    Total_Tx=(<span class="sql-str">"Total_Transactions"</span>, <span class="sql-str">"sum"</span>),
+    Failed=(<span class="sql-str">"Failed_Transactions"</span>, <span class="sql-str">"sum"</span>),
+    Avg_Closing=(<span class="sql-str">"Closing_Balance_INR"</span>, <span class="sql-str">"mean"</span>),
+    Low_Cash_Days=(<span class="sql-str">"Low_Cash_Flag"</span>, <span class="sql-kw">lambda</span> x: (x == <span class="sql-str">"Yes"</span>).<span class="sql-fn">sum</span>())
+).reset_index()
+
+<span class="sql-comment"># STEP 10: Trend Analysis — Declining Cash Demand</span>
+monthly_trend = monthly.pct_change() * 100  <span class="sql-comment"># Sep: -6.9%, Oct: -10.6%</span>
+
+<span class="sql-comment"># STEP 11: Correlation Analysis</span>
+corr = df[[<span class="sql-str">"Cash_Dispensed_INR"</span>, <span class="sql-str">"Total_Transactions"</span>, <span class="sql-str">"Cash_Replenished_INR"</span>]].corr()
+<span class="sql-comment"># Cash_Dispensed vs Total_Transactions: strong positive (r ≈ 0.82)</span>
+<span class="sql-comment"># Cash_Dispensed vs Cash_Replenished: moderate positive (r ≈ 0.45)</span></div>
+
+<h3>Data Quality Results</h3>
+<table>
+  <thead><tr><th>Check</th><th>Result</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Total Rows</td><td>450 (5 ATMs × 90 days)</td><td><span class="badge green">✅ Complete</span></td></tr>
+    <tr><td>Missing Values</td><td>0 missing in all 13 columns</td><td><span class="badge green">✅ Clean</span></td></tr>
+    <tr><td>Duplicate Rows</td><td>0 duplicates found</td><td><span class="badge green">✅ Unique</span></td></tr>
+    <tr><td>Date Format</td><td>YYYY-MM-DD (converted to datetime)</td><td><span class="badge green">✅ Valid</span></td></tr>
+    <tr><td>Numeric Columns</td><td>All 8 numeric cols verified as correct type</td><td><span class="badge green">✅ Valid</span></td></tr>
+    <tr><td>Categorical</td><td>Low_Cash_Flag: 'Yes'/'No' — 9 Yes, 441 No</td><td><span class="badge green">✅ Valid</span></td></tr>
+  </tbody>
+</table>
+
+<h3>Statistical Summary (Cash Dispensed INR)</h3>
+<table>
+  <thead><tr><th>Statistic</th><th class="num">Value (₹)</th></tr></thead>
+  <tbody>
+    <tr><td>Count</td><td class="num">450</td></tr>
+    <tr><td>Mean</td><td class="num">1,69,982</td></tr>
+    <tr><td>Std Dev</td><td class="num">~95,000</td></tr>
+    <tr><td>Min</td><td class="num">38,000</td></tr>
+    <tr><td>25th Percentile (Q1)</td><td class="num">~98,000</td></tr>
+    <tr><td>Median (Q2)</td><td class="num">~1,55,000</td></tr>
+    <tr><td>75th Percentile (Q3)</td><td class="num">~2,35,000</td></tr>
+    <tr><td>Max</td><td class="num">5,43,000</td></tr>
+  </tbody>
+</table>
+</div>
+
+
+
+
+
+<h2>PART 4 — DATA VISUALIZATIONS</h2>
+
+
+<div class="chart-wrap">
+  <div class="chart-title">📊 Chart 1 — Monthly Cash Withdrawal Trend (Aug–Oct 2026)</div>
+  <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;display:block;margin:0 auto">
+    
+    <text x="48" y="30" font-size="10" fill="#57606a" text-anchor="end">30 Cr</text>
+    <text x="48" y="80" font-size="10" fill="#57606a" text-anchor="end">25 Cr</text>
+    <text x="48" y="130" font-size="10" fill="#57606a" text-anchor="end">20 Cr</text>
+    <text x="48" y="180" font-size="10" fill="#57606a" text-anchor="end">15 Cr</text>
+    
+    <line x1="55" y1="30" x2="680" y2="30" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="55" y1="80" x2="680" y2="80" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="55" y1="130" x2="680" y2="130" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="55" y1="180" x2="680" y2="180" stroke="#e5e7eb" stroke-width="1"></line>
+    
+    
+    <rect x="120" y="42" width="130" height="138" fill="#1f4e79" rx="4"></rect>
+    
+    <rect x="300" y="51" width="130" height="129" fill="#3b82d4" rx="4"></rect>
+    
+    <rect x="480" y="65" width="130" height="115" fill="#7c5cd8" rx="4"></rect>
+    
+    <text x="185" y="36" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="700">₹2.77 Cr</text>
+    <text x="365" y="45" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="700">₹2.58 Cr</text>
+    <text x="545" y="59" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="700">₹2.31 Cr</text>
+    
+    <text x="185" y="198" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="600">August 2026</text>
+    <text x="365" y="198" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="600">September 2026</text>
+    <text x="545" y="198" font-size="12" fill="#1f2328" text-anchor="middle" font-weight="600">October 2026</text>
+    
+    <line x1="185" y1="38" x2="365" y2="47" stroke="#d62728" stroke-width="2" marker-end="url(#arrow)"></line>
+    <line x1="365" y1="47" x2="545" y2="61" stroke="#d62728" stroke-width="2"></line>
+    <text x="400" y="20" font-size="10" fill="#d62728">↓ Declining trend (−16.6% over 3 months)</text>
+    <line x1="55" y1="180" x2="680" y2="180" stroke="#1f2328" stroke-width="1.5"></line>
+    <line x1="55" y1="30" x2="55" y2="180" stroke="#1f2328" stroke-width="1.5"></line>
+  </svg>
+  <div class="insight"><strong>Insight:</strong> Cash demand declined 6.9% from August to September, and a further 10.6% from September to October. Plan smaller replenishments in later months.</div>
+</div>
+
+
+<div class="chart-wrap">
+  <div class="chart-title">📊 Chart 2 — ATM-wise Total Cash Withdrawal Comparison</div>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;display:block;margin:0 auto">
+    
+    
+    
+    
+    
+    
+    <text x="0" y="25" font-size="11" fill="#1f2328" font-weight="700">ATM001</text>
+    <rect x="130" y="10" width="371" height="22" fill="#1f4e79" rx="3"></rect>
+    <text x="510" y="25" font-size="11" fill="#1f2328" font-weight="700">₹1.86 Cr ★</text>
+
+    <text x="0" y="62" font-size="11" fill="#1f2328" font-weight="700">ATM003</text>
+    <rect x="130" y="47" width="341" height="22" fill="#3b82d4" rx="3"></rect>
+    <text x="480" y="62" font-size="11" fill="#1f2328" font-weight="700">₹1.70 Cr</text>
+
+    <text x="0" y="99" font-size="11" fill="#1f2328" font-weight="700">ATM002</text>
+    <rect x="130" y="84" width="305" height="22" fill="#2ca02c" rx="3"></rect>
+    <text x="444" y="99" font-size="11" fill="#1f2328" font-weight="700">₹1.53 Cr</text>
+
+    <text x="0" y="136" font-size="11" fill="#1f2328" font-weight="700">ATM005</text>
+    <rect x="130" y="121" width="277" height="22" fill="#ff7f0e" rx="3"></rect>
+    <text x="416" y="136" font-size="11" fill="#1f2328" font-weight="700">₹1.39 Cr</text>
+
+    <text x="0" y="173" font-size="11" fill="#1f2328" font-weight="700">ATM004</text>
+    <rect x="130" y="158" width="234" height="22" fill="#9467bd" rx="3"></rect>
+    <text x="372" y="173" font-size="11" fill="#1f2328" font-weight="700">₹1.17 Cr ✗</text>
+
+    
+    <text x="130" y="198" font-size="10" fill="#57606a">★ Highest Performer    ✗ Lowest Performer    Scale: 0–2.0 Crore</text>
+  </svg>
+  <div class="insight"><strong>Insight:</strong> ATM001 dispenses 58% more cash than ATM004. The gap reflects location demand — main road vs college zone. Replenishment budgets should match this hierarchy.</div>
+</div>
+
+
+<div class="chart-wrap">
+  <div class="chart-title">📊 Chart 3 — Successful vs Failed Transactions</div>
+  <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:400px;display:block;margin:0 auto">
+    
+    
+    <circle cx="200" cy="90" r="70" fill="none" stroke="#2ca02c" stroke-width="30"></circle>
+    <circle cx="200" cy="90" r="70" fill="none" stroke="#d62728" stroke-width="30"></circle>
+    <circle cx="200" cy="90" r="55" fill="white"></circle>
+    <text x="200" y="85" text-anchor="middle" font-size="18" font-weight="800" fill="#1f2328">96.55%</text>
+    <text x="200" y="102" text-anchor="middle" font-size="10" fill="#57606a">Success Rate</text>
+    
+    <rect x="30" y="155" width="12" height="12" fill="#2ca02c" rx="2"></rect>
+    <text x="48" y="165" font-size="11" fill="#1f2328">Successful: 45,391 (96.55%)</text>
+    <rect x="230" y="155" width="12" height="12" fill="#d62728" rx="2"></rect>
+    <text x="248" y="165" font-size="11" fill="#1f2328">Failed: 1,622 (3.45%)</text>
+  </svg>
+  <div class="insight"><strong>Insight:</strong> While 96.55% is good, the 3.45% failure rate translates to 1,622 failed withdrawals — each a potential loss of customer trust.</div>
+</div>
+
+
+<div class="chart-wrap">
+  <div class="chart-title">📊 Chart 4 — Average Transactions by Day of Week</div>
+  <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;display:block;margin:0 auto">
+    
+    <line x1="60" y1="20" x2="680" y2="20" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="60" y1="58" x2="680" y2="58" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="60" y1="97" x2="680" y2="97" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="60" y1="135" x2="680" y2="135" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="60" y1="173" x2="680" y2="173" stroke="#e5e7eb" stroke-width="1"></line>
+    <text x="55" y="23" font-size="9" fill="#57606a" text-anchor="end">120</text>
+    <text x="55" y="61" font-size="9" fill="#57606a" text-anchor="end">90</text>
+    <text x="55" y="100" font-size="9" fill="#57606a" text-anchor="end">60</text>
+    <text x="55" y="138" font-size="9" fill="#57606a" text-anchor="end">30</text>
+    <text x="55" y="176" font-size="9" fill="#57606a" text-anchor="end">0</text>
+    
+    <rect x="68" y="46" width="66" height="127" fill="#3b82d4" rx="3"></rect>
+    <rect x="162" y="47" width="66" height="126" fill="#3b82d4" rx="3"></rect>
+    <rect x="256" y="45" width="66" height="128" fill="#3b82d4" rx="3"></rect>
+    <rect x="350" y="43" width="66" height="130" fill="#3b82d4" rx="3"></rect>
+    <rect x="444" y="43" width="66" height="130" fill="#3b82d4" rx="3"></rect>
+    <rect x="538" y="18" width="66" height="155" fill="#f97316" rx="3"></rect>
+    <rect x="610" y="23" width="66" height="150" fill="#f97316" rx="3"></rect>
+    
+    <line x1="60" y1="173" x2="680" y2="173" stroke="#1f2328" stroke-width="1.5"></line>
+    
+    <text x="101" y="190" font-size="10" fill="#1f2328" text-anchor="middle">Mon</text>
+    <text x="195" y="190" font-size="10" fill="#1f2328" text-anchor="middle">Tue</text>
+    <text x="289" y="190" font-size="10" fill="#1f2328" text-anchor="middle">Wed</text>
+    <text x="383" y="190" font-size="10" fill="#1f2328" text-anchor="middle">Thu</text>
+    <text x="477" y="190" font-size="10" fill="#1f2328" text-anchor="middle">Fri</text>
+    <text x="571" y="190" font-size="10" fill="#f97316" text-anchor="middle" font-weight="700">Sat ★</text>
+    <text x="643" y="190" font-size="10" fill="#f97316" text-anchor="middle" font-weight="700">Sun</text>
+    
+    <text x="101" y="40" font-size="9" fill="#1f2328" text-anchor="middle">98.6</text>
+    <text x="195" y="41" font-size="9" fill="#1f2328" text-anchor="middle">97.5</text>
+    <text x="289" y="39" font-size="9" fill="#1f2328" text-anchor="middle">99.0</text>
+    <text x="383" y="37" font-size="9" fill="#1f2328" text-anchor="middle">100.3</text>
+    <text x="477" y="37" font-size="9" fill="#1f2328" text-anchor="middle">100.2</text>
+    <text x="571" y="12" font-size="9" fill="#f97316" text-anchor="middle" font-weight="700">119.7</text>
+    <text x="643" y="17" font-size="9" fill="#f97316" text-anchor="middle" font-weight="700">115.6</text>
+    <text x="400" y="10" font-size="9" fill="#f97316">↑ Weekend peak — ensure full ATM loading before Saturdays</text>
+  </svg>
+  <div class="insight"><strong>Insight:</strong> Saturdays are 22% busier than average weekdays. Cash refills scheduled only on weekdays will cause Friday/Saturday cash-outs. Weekend-before pre-loading is critical.</div>
+</div>
+
+
+<div class="chart-wrap">
+  <div class="chart-title">📊 Chart 5 — Cash Replenished vs Cash Dispensed per ATM</div>
+  <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;display:block;margin:0 auto">
+    
+    
+    
+    
+    <line x1="60" y1="185" x2="680" y2="185" stroke="#1f2328" stroke-width="1.5"></line>
+    <line x1="60" y1="20" x2="60" y2="185" stroke="#1f2328" stroke-width="1.5"></line>
+    
+    <text x="55" y="23" font-size="9" fill="#57606a" text-anchor="end">20Cr</text>
+    <text x="55" y="68" font-size="9" fill="#57606a" text-anchor="end">15Cr</text>
+    <text x="55" y="113" font-size="9" fill="#57606a" text-anchor="end">10Cr</text>
+    <text x="55" y="158" font-size="9" fill="#57606a" text-anchor="end">5Cr</text>
+    <line x1="60" y1="23" x2="680" y2="23" stroke="#e5e7eb"></line>
+    <line x1="60" y1="68" x2="680" y2="68" stroke="#e5e7eb"></line>
+    <line x1="60" y1="113" x2="680" y2="113" stroke="#e5e7eb"></line>
+    <line x1="60" y1="158" x2="680" y2="158" stroke="#e5e7eb"></line>
+    
+    <rect x="70" y="17" width="44" height="168" fill="#1f4e79" rx="2"></rect>
+    <rect x="118" y="24" width="44" height="161" fill="#93c5fd" rx="2"></rect>
+    <text x="102" y="210" font-size="9" fill="#1f2328" text-anchor="middle">ATM001</text>
+    
+    <rect x="200" y="31" width="44" height="154" fill="#1f4e79" rx="2"></rect>
+    <rect x="248" y="34" width="44" height="151" fill="#93c5fd" rx="2"></rect>
+    <text x="232" y="210" font-size="9" fill="#1f2328" text-anchor="middle">ATM003</text>
+    
+    <rect x="330" y="47" width="44" height="138" fill="#1f4e79" rx="2"></rect>
+    <rect x="378" y="50" width="44" height="135" fill="#93c5fd" rx="2"></rect>
+    <text x="362" y="210" font-size="9" fill="#1f2328" text-anchor="middle">ATM002</text>
+    
+    <rect x="460" y="60" width="44" height="125" fill="#1f4e79" rx="2"></rect>
+    <rect x="508" y="63" width="44" height="122" fill="#93c5fd" rx="2"></rect>
+    <text x="492" y="210" font-size="9" fill="#1f2328" text-anchor="middle">ATM005</text>
+    
+    <rect x="590" y="79" width="44" height="106" fill="#1f4e79" rx="2"></rect>
+    <rect x="638" y="81" width="44" height="104" fill="#93c5fd" rx="2"></rect>
+    <text x="622" y="210" font-size="9" fill="#1f2328" text-anchor="middle">ATM004</text>
+    
+    <rect x="150" y="196" width="12" height="10" fill="#1f4e79"></rect>
+    <text x="166" y="205" font-size="9" fill="#1f2328">Cash Dispensed</text>
+    <rect x="280" y="196" width="12" height="10" fill="#93c5fd"></rect>
+    <text x="296" y="205" font-size="9" fill="#1f2328">Cash Replenished</text>
+  </svg>
+  <div class="insight"><strong>Insight:</strong> Replenishment closely tracks dispensing — a healthy demand-driven model. ATM001 has the smallest gap (most underfunded at 95.8%), explaining its 5 low-cash days.</div>
+</div>
+
+
+<div class="chart-wrap">
+  <div class="chart-title">📊 Chart 6 — Low-Cash Days by ATM Location</div>
+  <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;display:block;margin:0 auto">
+    <line x1="60" y1="130" x2="660" y2="130" stroke="#1f2328" stroke-width="1.5"></line>
+    <line x1="60" y1="10" x2="60" y2="130" stroke="#1f2328" stroke-width="1.5"></line>
+    <text x="55" y="13" font-size="9" fill="#57606a" text-anchor="end">5</text>
+    <text x="55" y="50" font-size="9" fill="#57606a" text-anchor="end">3</text>
+    <text x="55" y="88" font-size="9" fill="#57606a" text-anchor="end">1</text>
+    
+    <rect x="80" y="10" width="90" height="120" fill="#d62728" rx="3"></rect>
+    <text x="125" y="7" font-size="11" fill="#d62728" text-anchor="middle" font-weight="700">5 ⚠️</text>
+    
+    <rect x="210" y="82" width="90" height="48" fill="#f97316" rx="3"></rect>
+    <text x="255" y="78" font-size="11" fill="#f97316" text-anchor="middle" font-weight="700">2</text>
+    
+    <rect x="340" y="128" width="90" height="2" fill="#2ca02c" rx="1"></rect>
+    <text x="385" y="125" font-size="11" fill="#2ca02c" text-anchor="middle" font-weight="700">0 ✅</text>
+    
+    <rect x="470" y="128" width="90" height="2" fill="#2ca02c" rx="1"></rect>
+    <text x="515" y="125" font-size="11" fill="#2ca02c" text-anchor="middle" font-weight="700">0 ✅</text>
+    
+    <rect x="560" y="82" width="90" height="48" fill="#f97316" rx="3"></rect>
+    <text x="605" y="78" font-size="11" fill="#f97316" text-anchor="middle" font-weight="700">2</text>
+    
+    <text x="125" y="148" font-size="9" fill="#1f2328" text-anchor="middle">ATM001</text>
+    <text x="255" y="148" font-size="9" fill="#1f2328" text-anchor="middle">ATM002</text>
+    <text x="385" y="148" font-size="9" fill="#1f2328" text-anchor="middle">ATM003</text>
+    <text x="515" y="148" font-size="9" fill="#1f2328" text-anchor="middle">ATM004</text>
+    <text x="605" y="148" font-size="9" fill="#1f2328" text-anchor="middle">ATM005</text>
+  </svg>
+  <div class="warn"><strong>Insight:</strong> ATM001 alone accounts for 56% of all low-cash events (5 of 9). ATM003 and ATM004 had zero low-cash days — their cash management is excellent.</div>
+</div>
+
+
+<div class="chart-wrap">
+  <div class="chart-title">📊 Chart 7 — ATM Failure Rate Comparison (% of Transactions Failed)</div>
+  <div style="margin:12px 0">
+    <div class="prog-row"><div class="prog-label">ATM002 — Bus Stand</div><div class="prog-bar-bg"><div class="prog-bar" style="width:74.8%;background:#d62728">3.74%</div></div></div>
+    <div class="prog-row"><div class="prog-label">ATM005 — Residential Col.</div><div class="prog-bar-bg"><div class="prog-bar" style="width:73.6%;background:#d62728">3.68%</div></div></div>
+    <div class="prog-row"><div class="prog-label">ATM004 — College Road</div><div class="prog-bar-bg"><div class="prog-bar" style="width:68.4%;background:#f97316">3.42%</div></div></div>
+    <div class="prog-row"><div class="prog-label">ATM003 — Market Area</div><div class="prog-bar-bg"><div class="prog-bar" style="width:66.4%;background:#f97316">3.32%</div></div></div>
+    <div class="prog-row"><div class="prog-label">ATM001 — Ibrahimpatnam</div><div class="prog-bar-bg"><div class="prog-bar" style="width:63.6%;background:#2ca02c">3.18%</div></div></div>
+    <div class="prog-row"><div class="prog-label" style="color:#57606a">Network Avg</div><div class="prog-bar-bg"><div class="prog-bar" style="width:69%;background:#57606a">3.45%</div></div></div>
+  </div>
+  <div class="warn"><strong>Insight:</strong> ATM002 and ATM005 both exceed the 3.5% failure threshold. These need immediate maintenance review — possible causes: network connectivity, card reader issues, or outdated firmware.</div>
+</div>
+
+
+<div class="chart-wrap">
+  <div class="chart-title">📊 Chart 8 — Complete ATM Performance Scorecard</div>
+  <table>
+    <thead><tr><th>ATM</th><th>Location</th><th class="num">Cash Dispensed</th><th class="num">Transactions</th><th class="num">Success Rate</th><th class="num">Avg Closing Bal</th><th class="num">Low Cash Days</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td><strong>ATM001</strong></td><td>Ibrahimpatnam Main Road</td><td class="num">₹1.86 Cr</td><td class="num">11,465</td><td class="num">96.82%</td><td class="num">₹3,13,789</td><td class="num">5</td><td><span class="badge red">⚠️ Monitor</span></td></tr>
+      <tr><td>ATM003</td><td>Market Area</td><td class="num">₹1.70 Cr</td><td class="num">10,665</td><td class="num">96.68%</td><td class="num">₹3,34,817</td><td class="num">0</td><td><span class="badge green">✅ Good</span></td></tr>
+      <tr><td>ATM002</td><td>Bus Stand</td><td class="num">₹1.53 Cr</td><td class="num">9,440</td><td class="num">96.26%</td><td class="num">₹3,14,733</td><td class="num">2</td><td><span class="badge red">⚠️ Fix Failures</span></td></tr>
+      <tr><td>ATM005</td><td>Residential Colony</td><td class="num">₹1.39 Cr</td><td class="num">8,086</td><td class="num">96.32%</td><td class="num">₹3,23,322</td><td class="num">2</td><td><span class="badge orange">⚠️ Watch</span></td></tr>
+      <tr><td>ATM004</td><td>College Road</td><td class="num">₹1.17 Cr</td><td class="num">7,357</td><td class="num">96.58%</td><td class="num">₹3,31,733</td><td class="num">0</td><td><span class="badge green">✅ Good</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+
+
+
+
+<h2>PART 5 — FINAL BUSINESS REPORT</h2>
+
+<div class="section">
+  <h3>📋 Executive Summary</h3>
+  <div class="kpi-row">
+    <div class="kpi blue"><div class="val">₹7.65 Cr</div><div class="lbl">Total Cash Dispensed (3 months)</div></div>
+    <div class="kpi green"><div class="val">August</div><div class="lbl">Highest Withdrawal Month</div></div>
+    <div class="kpi red"><div class="val">October</div><div class="lbl">Lowest Withdrawal Month</div></div>
+    <div class="kpi orange"><div class="val">ATM001</div><div class="lbl">Highest Performing ATM Location</div></div>
+    <div class="kpi purple"><div class="val">ATM004</div><div class="lbl">Lowest Performing ATM Location</div></div>
+    <div class="kpi teal"><div class="val">96.55%</div><div class="lbl">Network Transaction Success Rate</div></div>
+  </div>
+
+  <h3>📊 Key Findings</h3>
+  <table>
+    <thead><tr><th>Metric</th><th>Value</th><th>Business Significance</th></tr></thead>
+    <tbody>
+      <tr><td>Total Cash Dispensed</td><td>₹7,64,92,000 (~₹7.65 Cr)</td><td>High-volume deployment serving a dense residential/commercial area</td></tr>
+      <tr><td>Total Transactions</td><td>47,013 over 90 days</td><td>~156 transactions/ATM/day — consistently busy</td></tr>
+      <tr><td>Success Rate</td><td>96.55%</td><td>Good but 3.45% gap needs hardware/network audit</td></tr>
+      <tr><td>Peak Month</td><td>August 2026 — ₹2.77 Cr</td><td>Month-start + seasonal demand; needs maximum cash loading</td></tr>
+      <tr><td>Lowest Month</td><td>October 2026 — ₹2.31 Cr</td><td>16.6% drop — reduce replenishment to avoid idle float</td></tr>
+      <tr><td>Peak Day</td><td>Saturday (119.7 avg tx)</td><td>Weekend-before cash loading is essential</td></tr>
+      <tr><td>Low-Cash Days</td><td>9 total (ATM001: 5)</td><td>Preventable with better replenishment scheduling</td></tr>
+      <tr><td>High Demand Days</td><td>8 days with &gt;₹4L dispensed</td><td>7 of 8 at ATM001 — needs XL-load on specific dates</td></tr>
+    </tbody>
+  </table>
+
+  <h3>🔄 Cash Replenishment Analysis</h3>
+  <table>
+    <thead><tr><th>ATM</th><th class="num">Dispensed</th><th class="num">Replenished</th><th class="num">Coverage</th><th class="num">Low-Cash Days</th><th>Recommendation</th></tr></thead>
+    <tbody>
+      <tr><td>ATM001</td><td class="num">₹1,85,88,500</td><td class="num">₹1,78,00,000</td><td class="num">95.8%</td><td class="num">5</td><td>Increase replenishment +5% from current</td></tr>
+      <tr><td>ATM002</td><td class="num">₹1,52,66,500</td><td class="num">₹1,50,00,000</td><td class="num">98.3%</td><td class="num">2</td><td>Fix failure rate before scaling replenishment</td></tr>
+      <tr><td>ATM003</td><td class="num">₹1,70,45,000</td><td class="num">₹1,67,00,000</td><td class="num">97.9%</td><td class="num">0</td><td>Maintain current schedule — well managed</td></tr>
+      <tr><td>ATM004</td><td class="num">₹1,17,18,000</td><td class="num">₹1,13,00,000</td><td class="num">96.4%</td><td class="num">0</td><td>Reduce idle cash; lowest demand ATM</td></tr>
+      <tr><td>ATM005</td><td class="num">₹1,38,74,000</td><td class="num">₹1,35,00,000</td><td class="num">97.3%</td><td class="num">2</td><td>Address failure rate; slightly increase refill</td></tr>
+    </tbody>
+  </table>
+
+  <h3>💡 Business Recommendations</h3>
+  <div class="rec">
+    <div class="rec-num">1</div>
+    <div class="rec-body"><strong>Prioritise ATM001 Cash Loading:</strong> With 5 low-cash days (5.6% of its days) and the lowest avg closing balance (₹3,13,789), ATM001 at Ibrahimpatnam Main Road needs cash loaded every 1–1.5 days. Specifically pre-load ₹5–6 lakh before Saturdays and before the first day of each month.</div>
+  </div>
+  <div class="rec">
+    <div class="rec-num">2</div>
+    <div class="rec-body"><strong>Investigate ATM002 Hardware/Network:</strong> Bus Stand ATM has the highest failure rate (3.74%) despite moderate transaction volume. Likely causes: network timeout issues, card reader degradation, or old firmware. Schedule a full maintenance inspection within 2 weeks.</div>
+  </div>
+  <div class="rec">
+    <div class="rec-num">3</div>
+    <div class="rec-body"><strong>Weekend-Before Replenishment Policy:</strong> Saturday and Sunday see 22% more transactions than weekdays. Cash refills scheduled only on weekdays are insufficient. Implement mandatory Friday-evening top-ups for ATM001, ATM002, and ATM003 (highest demand ATMs).</div>
+  </div>
+  <div class="rec">
+    <div class="rec-num">4</div>
+    <div class="rec-body"><strong>Reduce Monthly Cash Load in October:</strong> Cash demand is declining 6–10% each month (Aug→Sep→Oct). Avoid over-loading ATMs in later months — excess idle cash has an opportunity cost. Align replenishment quantities with the downward trend.</div>
+  </div>
+  <div class="rec">
+    <div class="rec-num">5</div>
+    <div class="rec-body"><strong>Review ATM004 Deployment Value:</strong> College Road dispenses only ₹1.17 Cr in 90 days — 37% less than ATM001. If student digital-payment adoption is rising, consider whether this location warrants a full-time ATM or could be replaced with a kiosk/mini-ATM.</div>
+  </div>
+  <div class="rec">
+    <div class="rec-num">6</div>
+    <div class="rec-body"><strong>Target 99%+ Success Rate:</strong> The current 96.55% success rate leaves 1,622 customers without cash. Target 99% by: (a) fixing ATM002 and ATM005 hardware issues, (b) ensuring adequate cash balance so customers aren't declined due to low cash, and (c) improving network connectivity at all sites.</div>
+  </div>
+</div>
+
+<footer>Made with IBM Bob</footer>
+</div>
+</body>
+</html>
